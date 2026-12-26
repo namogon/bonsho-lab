@@ -99,14 +99,6 @@ canvas.chart{width:100%;height:170px;background:#0f0e0b;border:1px solid var(--l
 #spec{position:absolute;left:126px;bottom:10px;width:170px;height:56px;background:rgba(10,9,7,.6);border:1px solid var(--line);border-radius:6px;pointer-events:none}
 #br{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
 #br .btn{padding:11px 18px}
-#br .sw{position:relative;width:96px;border-radius:999px;background:#1d1a14;border:1px solid var(--line);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;flex:none}
-#br .sw i{position:absolute;top:50%;left:4px;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:#5a5244;box-shadow:0 1px 3px rgba(0,0,0,.6);transition:left .18s,background .18s}
-#br .sw.drag i{transition:none}
-#br .sw .lb{position:absolute;left:38px;right:8px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--dim);text-align:center;letter-spacing:0;white-space:nowrap;transition:left .18s,right .18s,color .18s;pointer-events:none}
-#br .sw.on{background:#3a301c;border-color:var(--gold)}
-#br .sw.on i{left:calc(100% - 34px);background:var(--gold)}
-#br .sw.on .lb{left:8px;right:38px;color:var(--gold)}
-#br .sw.live i{box-shadow:0 0 0 3px rgba(212,175,95,.35),0 1px 3px rgba(0,0,0,.6)}
 #br #bComp.on{background:#3a301c;border-color:var(--gold);color:var(--gold)}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(20,18,14,.9);border:1px solid var(--line);padding:5px 10px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:5}
 #hint{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);font-size:11px;color:var(--dim);pointer-events:none;text-align:center;white-space:nowrap;text-shadow:0 1px 2px #000}
@@ -174,7 +166,7 @@ header.ttl .hb svg{width:20px;height:20px}
  #map{width:96px;height:96px;top:176px}
  #meter{width:160px;bottom:72px}#spec{display:none!important}#meter{bottom:10px}
  #hint{display:none}#mp{display:none}#hud{max-width:calc(100% - 232px)}
- #meter{width:136px;font-size:10px;bottom:64px!important}#br{gap:6px}#br .btn{padding:9px 10px;font-size:13px}#br .sw{width:86px}#br .sw i{width:26px;height:26px;margin-top:-13px}#br .sw.on i{left:calc(100% - 30px)}#br .sw .lb{left:31px;right:3px;font-size:10.5px}#br .sw.on .lb{left:3px;right:31px}.mrow{grid-template-columns:28px 1fr 52px}#br .btn{padding:9px 12px}
+ #meter{width:136px;font-size:10px;bottom:64px!important}#br{gap:6px}#br .btn{padding:9px 10px;font-size:13px}.mrow{grid-template-columns:28px 1fr 52px}#br .btn{padding:9px 12px}
 }
 </style>
 </head>
@@ -201,7 +193,7 @@ header.ttl .hb svg{width:20px;height:20px}
   <canvas id="spec" width="340" height="112"></canvas>
   <div id="hint">撞木や鐘の周りを手前→奥へドラッグして引き、離すと振れて撞く・左の綱でも操作・ダブルクリック／スペースでオート</div>
   <button id="pTog" title="詳細設定を閉じる／開く" aria-label="詳細設定を閉じる／開く"><svg viewBox="0 0 14 14"><path d="M4 2l6 5-6 5z" fill="currentColor"/></svg></button>
-  <div id="br"><div class="sw" id="bSens" role="switch" aria-checked="false" title="センサー：右にスライドでオン。スマホを手前に引いて、押し出すと撞けます"><span class="lb">センサー</span><i></i></div><button class="btn" id="bComp" title="コンプレッサー：小さい音を持ち上げてスマホでも聞きやすく">コンプ</button><button class="btn" id="bStop">止める</button><button class="btn pri" id="bHit">撞く</button></div>
+  <div id="br"><button class="btn" id="bComp" title="コンプレッサー：小さい音を持ち上げてスマホでも聞きやすく">コンプ</button><button class="btn" id="bStop">止める</button><button class="btn pri" id="bHit">撞く</button></div>
   <div id="toast"></div>
  </div>
  <div id="panel">
@@ -791,7 +783,6 @@ function onHit(vimp,y){
  const st=impactToStrike(S,MODEL,vimp,y);ensureAudio();
  if(AE.ready)sendStrike(st);else AE.queue.push(st);
  if(AE.rec&&AE.ctx)AE.rec.push({t:AE.ctx.currentTime-AE.recT0,st});
- if(SENS.eng||SENS.thr){SENS.eng=false;SENS.thr=null;SENS.lock=true;SENS.q=0;}
  if(AUTO)AUTO.hit=true;else if(S.catchRe&&!DRAG.on&&!KEYS.up&&!KEYS.down)CATCH={t:0};
  const ex=strikeExcite(MODEL,S,st);LAST={st,ex,t:performance.now()};
  visStrike(st,ex);updateHUD();
@@ -803,9 +794,6 @@ function physTick(dt){
  for(let i=0;i<n;i++){
   if(AUTO){autoStep(SH,AUTO,S,h);if(AUTO.ph==='done'){AUTO=null;SH.hand=null;if(AUTOQ.length){AUTOQ.shift();setTimeout(startAuto,400);}}}
   else if(DRAG.on){CATCH=null;SH.catchD=0;SH.hand={x:DRAG.hx,v:DRAG.hv,y:S.lateral?SH.ty+DRAG.lat:null,capPull:S.pullF,capPush:S.pushF};}
-  else if(SENS.thr){const T=SENS.thr;T.t+=h;T.hx-=T.spd*h;const cp=S.pushF*clamp(T.spd/S.pushSpd,.3,2.5);SH.hand={x:T.hx,v:-T.spd,y:S.lateral?SH.ty+SENS.lat:null,capPull:cp,capPush:cp};
-   if(T.rel||S.gap+SH.x+SH.u<.03||T.t>2){SENS.thr=null;SENS.eng=false;SENS.lock=true;SENS.q=0;SH.hand=null;}}
-  else if(SENS.eng){CATCH=null;SH.catchD=0;SH.hand={x:SENS.hx,v:SENS.hv,y:S.lateral?SH.ty+SENS.lat:null,capPull:S.pullF,capPush:S.pushF};}
   else{SH.hand=null;if(CATCH){CATCH.t+=h;SH.catchD=catchDamp(S);if((CATCH.t>.4&&Math.abs(SH.x)<.004&&Math.abs(SH.v)<.01)||CATCH.t>10){CATCH=null;SH.catchD=0;}}}
   SH.keyF=KEYS.down?S.pullF:KEYS.up?-S.pushF:0;
   shStep(SH,SHP,h,onHit);
@@ -813,61 +801,6 @@ function physTick(dt){
  DRAG.hv*=.85;
 }
 const DRAG={on:false,hx:0,hv:0,lat:0,src:null};
-/* ── モーションセンサー：スマホを手前に引く→押し出すで撞く／左右の移動とひねりで撞く位置 ── */
-const SENS={thr:null,on:false,eng:false,lock:false,got:false,t:0,g:[0,0,0],gi:false,v:[0,0],p:[0,0],yaw:0,q:0,hx:0,hv:0,lat:0};
-function sensReset(){Object.assign(SENS,{thr:null,eng:false,lock:false,v:[0,0],p:[0,0],yaw:0,q:0,hx:0,hv:0,lat:0});}
-function sensMotion(e){
- if(!SENS.on)return;SENS.got=true;
- const now=performance.now()/1000;let dt=SENS.t?now-SENS.t:.016;SENS.t=now;dt=clamp(dt,.002,.05);
- let ax,ay,az;const a=e.acceleration;
- if(a&&a.x!=null){ax=a.x;ay=a.y;az=a.z;}
- else{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const k=1-Math.exp(-dt/.45);
-  if(!SENS.gi){SENS.g=[g.x,g.y,g.z];SENS.gi=true;}for(let i=0;i<3;i++)SENS.g[i]+=([g.x,g.y,g.z][i]-SENS.g[i])*k;
-  ax=g.x-SENS.g[0];ay=g.y-SENS.g[1];az=g.z-SENS.g[2];}
- // 画面の向きに合わせて左右の軸を回す（縦持ち・横持ちどちらでも）
- const ang=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
- const sx=ax*Math.cos(ang)-ay*Math.sin(ang);
- const rr=e.rotationRate,yr=rr?((Math.abs(ang-Math.PI/2)<.1||Math.abs(ang+Math.PI/2)<.1||Math.abs(ang-3*Math.PI/2)<.1)?(rr.beta||0)*Math.sign(Math.sin(ang)||1):(rr.gamma||0))*Math.PI/180:0;
- const dz=v=>Math.abs(v)<.18?0:v-Math.sign(v)*.18;
- const A=[dz(az),dz(sx)],act=Math.hypot(az,sx)>.9||Math.abs(yr)>.8;
- for(let i=0;i<2;i++){SENS.v[i]+=A[i]*dt;SENS.v[i]*=Math.exp(-dt/(A[i]?.7:.18));SENS.p[i]+=SENS.v[i]*dt;SENS.p[i]*=Math.exp(-dt/(SENS.eng?2.2:.6));}
- SENS.yaw=(SENS.yaw-yr*dt)*Math.exp(-dt/1.6);
- const still=!act&&Math.abs(SENS.v[0])<.05&&Math.abs(SENS.v[1])<.05;
- SENS.q=still?SENS.q+dt:0;
- if(SENS.lock){if(SENS.q>.45){SENS.lock=false;SENS.v=[0,0];SENS.p=[0,0];SENS.yaw=0;}}
- else if(!SENS.eng){if(act&&!DRAG.on&&!AUTO){SENS.eng=true;SENS.p=[0,0];hideHint();ensureAudio();}}
- else if(SENS.q>.5&&Math.abs(SENS.hx)<.05){SENS.eng=false;}
- if(SENS.eng&&!SENS.thr&&SENS.v[0]<-.3&&SH.x>.04)SENS.thr={spd:0,hx:SH.x,t:0};
- if(SENS.thr){const T=SENS.thr,pv=-SENS.v[0];T.pk=Math.max(T.pk||0,pv);T.spd=Math.max(T.spd,clamp(pv*1.4*S.dragK,.2,3));if(T.t>.06&&pv<T.pk*.45)T.rel=true;}
- const gain=S.pullDist/.14*S.dragK;
- SENS.hx=clamp(SENS.p[0]*gain,-.5,SHP.xmax);SENS.hv=SENS.v[0]*gain;
- const lm=MODEL.p.R*.6;SENS.lat=clamp(lm*(SENS.p[1]/.06+SENS.yaw/.35),-lm,lm);
- document.getElementById('bSens').classList.toggle('live',SENS.eng);
-}
-async function setSensor(on){
- const sw=document.getElementById('bSens');
- if(on){
-  if(typeof DeviceMotionEvent==='undefined'){toast('この端末・ブラウザではモーションセンサーが使えません');on=false;}
-  else if(typeof DeviceMotionEvent.requestPermission==='function'){
-   try{const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){toast('モーションセンサーの使用が許可されませんでした');on=false;}}
-   catch(err){toast('センサーの許可を求められませんでした（もう一度スライドしてください）');on=false;}}
- }
- SENS.on=on;sensReset();SENS.got=false;SENS.gi=false;SENS.t=0;
- sw.classList.toggle('on',on);sw.classList.remove('live');sw.setAttribute('aria-checked',on?'true':'false');
- if(on){ensureAudio();window.addEventListener('devicemotion',sensMotion);toast('手前に引いて押し出すと撞けます');setTimeout(()=>{if(SENS.on&&SENS.got)toast('左右に動かす・ひねると撞く位置がずれます');},2600);
-  clearTimeout(SENS.chk);SENS.chk=setTimeout(()=>{if(SENS.on&&!SENS.got){toast('センサーの値が届きません（パソコン、または埋め込み表示の制限かもしれません）');setSensor(false);}},1800);}
- else window.removeEventListener('devicemotion',sensMotion);
-}
-function setupSensorSwitch(){
- const sw=document.getElementById('bSens');let d=null;
- sw.addEventListener('pointerdown',e=>{e.preventDefault();sw.setPointerCapture(e.pointerId);d={x:e.clientX,moved:false};sw.classList.add('drag');});
- sw.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>6)d.moved=true;
-  const w=sw.clientWidth,kn=sw.querySelector('i'),k=kn.offsetWidth,base=SENS.on?w-k-4:4;kn.style.left=clamp(base+dx,4,w-k-4)+'px';});
- const fin=e=>{if(!d)return;const dx=e.clientX-d.x,kn=sw.querySelector('i');kn.style.left='';sw.classList.remove('drag');
-  let to=SENS.on;if(!d.moved)to=!SENS.on;else if(dx>sw.clientWidth*.25)to=true;else if(dx<-sw.clientWidth*.25)to=false;d=null;
-  if(to!==SENS.on)setSensor(to);};
- sw.addEventListener('pointerup',fin);sw.addEventListener('pointercancel',e=>{const kn=sw.querySelector('i');kn.style.left='';sw.classList.remove('drag');d=null;});
-}
 const KEYS={up:false,down:false};
 
 /* ================= 3D ================= */
@@ -1686,7 +1619,7 @@ function resetPrefs(){Object.assign(S,{playSR:0,latency:'interactive',q3d:'high'
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1800);}
 /* ---- 起動 ---- */
 document.getElementById('bHit').onclick=startAuto;
-document.getElementById('bComp').onclick=toggleComp;setupSensorSwitch();document.getElementById('pTog').onclick=()=>setPanel(!panelOpen());
+document.getElementById('bComp').onclick=toggleComp;document.getElementById('pTog').onclick=()=>setPanel(!panelOpen());
 document.getElementById('bStop').onclick=()=>{patTimers.forEach(clearTimeout);patTimers=[];AUTOQ=[];damp();};
 document.getElementById('bRec').onclick=toggleRec;document.getElementById('bJMap').onclick=openJMap;document.getElementById('bStart').onclick=showStart;document.getElementById('bPSave').onclick=openSave;document.getElementById('bPLoad').onclick=openLoad;
 document.getElementById('pd').addEventListener('click',e=>{if(e.target.id==='pd')closePD();});
