@@ -23,6 +23,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/
 #app.collapsed #pTog svg{transform:rotate(180deg)}
 #start{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 30%,#221d15 0%,#0a0908 75%);display:none;overflow-y:auto;padding:24px 16px}
 #start.on{display:block}
+#start .cred{position:fixed;right:12px;bottom:8px;font-size:10px;letter-spacing:.06em;color:rgba(232,222,200,.32);pointer-events:none}
+#body .cred{margin:18px 0 4px;padding-top:10px;border-top:1px solid var(--line);text-align:right;font-size:10px;letter-spacing:.06em;color:rgba(232,222,200,.38)}
 #start .in{max-width:760px;margin:0 auto}
 #start h1{margin:8px 0 2px;font:600 30px/1.15 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.1em;color:var(--gold)}
 #start .lead{color:var(--dim);font-size:13px;margin-bottom:18px}
@@ -171,7 +173,7 @@ header.ttl .hb svg{width:20px;height:20px}
 </style>
 </head>
 <body>
-<div id="start" class="on"><div class="in"><h1>BONSHO LAB</h1><div class="lead">ハイレゾ梵鐘シミュレーター — 鐘を選んで撞いてみましょう。撞木はドラッグで引いて離すか、「撞く」ボタンで。</div>
+<div id="start" class="on"><div class="cred">2026 (C) hasega-design</div><div class="in"><h1>BONSHO LAB</h1><div class="lead">ハイレゾ梵鐘シミュレーター — 鐘を選んで撞いてみましょう。撞木はドラッグで引いて離すか、「撞く」ボタンで。</div>
  <h2>おすすめプリセット</h2><div id="startPre"></div>
  <div class="big"><button onclick="startMap()"><b>日本地図から選ぶ</b><small>知恩院・東大寺・増上寺など、全国の名所の鐘を地図から選んで撞きます。</small></button>
  <button onclick="startDetail()"><b>詳細設定から始める</b><small>鐘の形・撞木・揺らぎ・聴く場所・書き出しを細かく設定しながら使います。</small></button></div>
@@ -1234,6 +1236,7 @@ function renderTab(){
   else if(d.t==='chk'){row.innerHTML=`<label class="chk"><input type="checkbox" ${S[d.k]?'checked':''}> ${d.l}</label>`;row.querySelector('input').onchange=e=>{S[d.k]=e.target.checked;changed(tab.ch,d.k);if(curTab==='sh')renderTab();};}
   body.appendChild(row);
  }
+ {const c=document.createElement('div');c.className='cred';c.textContent='2026 (C) hasega-design';body.appendChild(c);}
  body.scrollTop=sc;
  if(curTab==='bell')drawModes();if(curTab==='listen')drawProp();
 }
